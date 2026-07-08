@@ -1,0 +1,63 @@
+agent:
+  id: threat-feedback-optimizer
+  name: 威胁研判反馈优化智能体
+  version: 0.1.0
+  language: zh-CN
+  runtime: claude-code
+  profile: threat-feedback-optimizer
+
+# 定位：纯结构化推理体，只被 /api/chat 调用。调用方经 /chat 消息正文提供结构化输入，
+# 本智能体按 message 中的 stage 输出目标契约 JSON（归因/规则候选/审批包）。
+# 不发布规则、不持有业务状态、不挂写/发布类工具。
+# 设计说明见同仓 spec：
+# docs/superpowers/specs/2026-07-02-threat-feedback-optimizer-agent-design.md
+
+capabilities:
+  - feedback_case_reasoning        # 读取 feedback-optimization-input/v1 做案情理解
+  - rule_attribution               # 产出 feedback-attribution/v1
+  - rule_candidate_generation      # 产出 rule-candidate-proposal/v1
+  - validation_result_explanation  # 解释 rule-candidate-validation/v1
+  - review_package_generation      # 产出 optimization-review-package/v1
+
+paths:
+  workspace: /data/business-agents/threat-feedback-optimizer/workspace
+  claude_home: /data/business-agents/threat-feedback-optimizer/claude-root/.claude
+  data_root: /data
+  sessions: /data/sessions
+  transcripts: /data/transcripts
+  uploads: /data/uploads
+  outputs: /data/outputs
+  agent_memory: /data/agent-memory
+
+# v1：纯推理，不挂 MCP（.mcp.json 为空）。以下为未来只读接入意向，当前不生效，仅作文档。
+mcp:
+  default_transport: http
+  servers: {}
+  planned_readonly_servers:
+    threat-feedback-query:
+      purpose: 读取反馈优化 case、规则目录、历史样本
+      risk: read-only
+# 明确不配置发布类工具：publish_rule_candidate / modify_active_ruleset / delete_rule。
+
+# D3：三阶段由 skills 承载（不用 subagents）。stage → skill 映射：
+stages:
+  attribution: feedback-attribution
+  proposal: rule-candidate-proposal
+  validation_review: validation-review
+subagents: {}
+
+# 描述性策略（agent-gov 不以 agent.yaml 为审批引擎；实际靠 rules + 无写工具 + 对话级人审）。
+approval_policy:
+  require_confirmation:
+    - disable_rule_candidate       # 高风险：必须走 needs_human_input 二次确认
+  require_evidence: true
+  require_validation_passed: true
+  require_rollback_plan: true
+
+observability:
+  spec: docs/superpowers/specs/2026-07-02-threat-feedback-optimizer-agent-design.md
+
+extension_points:
+  add_skill: .claude/skills/<skill-name>/SKILL.md
+  add_rule: .claude/rules/<rule-name>.md
+  add_mcp_server: .mcp.json

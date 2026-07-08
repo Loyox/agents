@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Read(./**)",
+      "Glob",
+      "Grep",
+      "Skill"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(/data/business-agents/threat-feedback-optimizer/claude-root/.claude.json)",
+      "Read(/data/business-agents/threat-feedback-optimizer/claude-root/.claude/projects/**)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf /)",
+      "Bash(:(){ :|:& };:*)",
+      "Bash(curl *|sh*)",
+      "Bash(wget *|sh*)"
+    ]
+  },
+  "skillOverrides": {},
+  "spinnerTipsOverride": {
+    "excludeDefault": false,
+    "tips": [
+      "反馈优化智能体只输出结构化 JSON，证据不足即 needs_human_input。",
+      "不发布规则、不臆造规则体；base hash 只从输入搬运。",
+      "disable 类候选属高风险，必须二次确认。"
+    ]
+  },
+  "includeGitInstructions": false
+}

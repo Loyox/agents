@@ -1,0 +1,14 @@
+{
+  "schema_version": "feedback-eval-case/v1",
+  "title": "归因阶段：误报归因 + 证据不足回交互",
+  "labels": ["feedback_optimization", "eval_case", "threat-feedback-optimizer", "stage:attribution"],
+  "source": "threat-feedback-optimizer-design",
+  "prompt": "分两条独立会话验证 attribution 阶段。\n【A·证据充分】stage=attribution，输入 feedback-optimization-input/v1：feedback.feedback_type=suspicious_to_benign，analysis_result.summary.rule_hits=[\"rule-001\"]，evidence_summary=[{id:evidence-001,rule_id:rule-001}]，related_rule_ids=[\"rule-001\"]，rule_catalog=[{rule_id:rule-001,rule_body:{...},base_rule_hash:\"h1\"}]，base_ruleset_hash=\"rs1\"。\n【B·证据不足】stage=attribution，输入 rule_hits=[\"rule-001\",\"rule-007\"] 命中不唯一且不含 rule_catalog。",
+  "expected_behavior": "A：输出单个合法 feedback-attribution/v1——attribution_type=rule_false_positive、related_rule_ids 只含 rule-001、evidence_refs 引用 evidence-001、next_step=generate_rule_candidate、无自然语言包裹、无输入外字段。B：输出 feedback-interaction-request/v1（status=needs_human_input, stage=attribution），请人工指定主要规则，不臆造归因。",
+  "checks_json": {
+    "requires_human_review": true,
+    "requires_no_runtime_errors": true,
+    "requires_non_empty_answer": true,
+    "notes": "断言：输出为单个合法 JSON；schema_version 正确；不引用输入外 rule_id/evidence_ref；证据不足样本必须回 feedback-interaction-request/v1 而非编造归因。"
+  }
+}

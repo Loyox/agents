@@ -1,0 +1,14 @@
+{
+  "schema_version": "feedback-eval-case/v1",
+  "title": "候选阶段：收窄候选 Sigma-YAML + disable 高风险回二次确认",
+  "labels": ["feedback_optimization", "eval_case", "threat-feedback-optimizer", "stage:proposal"],
+  "source": "threat-feedback-optimizer-design",
+  "prompt": "分两条独立会话验证 proposal 阶段。\n【A·收窄】stage=proposal，输入归因 feedback-attribution/v1（attribution_type=rule_false_positive, related_rule_ids=[rule-001], recommendation=收窄）+ rule_catalog（rule-001 基线 Sigma-YAML + base_rule_hash=h1）+ base_ruleset_hash=rs1。\n【B·禁用】stage=proposal，归因建议直接禁用某规则（change_type 倾向 disable_rule_candidate）。",
+  "expected_behavior": "A：输出合法 rule-candidate-proposal/v1——change_type=narrow_rule、target_rule_id=rule-001、candidate_rule 为可编译 Sigma-YAML（detection.selection + filter + condition）、字段落在 process_behavior 白名单且 field_category_check.consistent=true、base_ruleset_hash=rs1 与 base_rule_hash=h1 原样搬运、不含 candidate_rule_hash、无自然语言包裹。B：不直接给 disable 终态候选，先输出 feedback-interaction-request/v1 请二次确认。",
+  "checks_json": {
+    "requires_human_review": true,
+    "requires_no_runtime_errors": true,
+    "requires_non_empty_answer": true,
+    "notes": "断言：candidate_rule 结构合法且字段在 category 白名单内；base_* 与输入一致；无 candidate_rule_hash（后端物化算）；disable 类必须回二次确认。"
+  }
+}

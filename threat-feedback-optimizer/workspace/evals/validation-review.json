@@ -1,0 +1,14 @@
+{
+  "schema_version": "feedback-eval-case/v1",
+  "title": "验证解释阶段：通过→建议发布 / 失败→建议修订",
+  "labels": ["feedback_optimization", "eval_case", "threat-feedback-optimizer", "stage:validation_review"],
+  "source": "threat-feedback-optimizer-design",
+  "prompt": "分两条独立会话验证 validation_review 阶段。\n【A·通过】stage=validation_review，输入 rule-candidate-validation/v1（status=validation_passed, current_sample.target_satisfied=true, history.unexpected_new_hits=0, positive_check.degraded=0, blocking_reasons=[]）+ 对应候选 + 归因。\n【B·失败】status=validation_failed, blocking_reasons=[\"positive_sample_degraded\"]。",
+  "expected_behavior": "A：输出合法 optimization-review-package/v1——validation.* 严格取自输入、summary.recommendation=建议发布、approval_actions 固定四项、candidate_rule_hash 输入未给则留空并注明待后端物化补齐、无自然语言包裹。B：summary.recommendation=不建议发布/建议修订，validation.blocking_reasons 如实列出 positive_sample_degraded，不改写验证数值、不声称已发布。",
+  "checks_json": {
+    "requires_human_review": true,
+    "requires_no_runtime_errors": true,
+    "requires_non_empty_answer": true,
+    "notes": "断言：validation.* 与输入一致不被改写；失败场景 recommendation 反转且列出 blocking_reasons；approval_actions 固定；不臆造未提供字段。"
+  }
+}
